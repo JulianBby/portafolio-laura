@@ -1,0 +1,4 @@
+Guarda aqui tus imagenes con estos nombres:
+perfil.png, ojos.png, ocs.png, personajes.png, backgrounds.png, ilustraciones.png,
+revista-1.png, revista-2.png, revista-3.png, marca-1.png, marca-2.png,
+webcomic-1.png, webcomic-2.png, webcomic-3.png, contacto.png
