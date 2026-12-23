@@ -83,3 +83,92 @@ marco.addEventListener('click', ampliarComic);
 marco.addEventListener('keydown', e => {
   if (e.key === 'Enter') ampliarComic();
 });
+// Cintas continuas (inicio y editorial)
+const cintaRevistas = document.querySelector('.revistas .cinta');
+const revistas = Array.from({ length: 9 }, (_, i) => `img/revista-${i + 1}.png`);
+
+[...revistas, ...revistas].forEach(ruta => {
+  const img = new Image();
+  img.src = ruta;
+  img.alt = 'Proyecto editorial';
+  cintaRevistas.append(img);
+});
+
+document.querySelectorAll('.gifs').forEach(contenedor => {
+  const cinta = contenedor.querySelector('.cinta');
+  let ultima = '';
+
+  function armar() {
+    const unicas = new Map();
+    [...cinta.children].forEach(img => {
+      const ruta = img.getAttribute('src');
+      if (!unicas.has(ruta)) unicas.set(ruta, img);
+    });
+    const originales = [...unicas.values()];
+    if (!contenedor.clientWidth || !originales.every(img => img.complete)) return;
+
+    const buenas = originales.filter(img => img.naturalWidth);
+    const ancho = buenas.reduce((total, img) =>
+      total + img.offsetWidth + parseFloat(getComputedStyle(img).marginRight), 0);
+    const clave = `${contenedor.clientWidth}-${ancho}`;
+    if (!ancho || clave === ultima) return;
+    ultima = clave;
+
+    const veces = Math.ceil(contenedor.clientWidth / ancho);
+    const mitad = Array(veces).fill(buenas).flat();
+    cinta.replaceChildren(...[...mitad, ...mitad].map(img => img.cloneNode()));
+
+    const velocidad = Math.max(100, contenedor.clientWidth / 8);
+    cinta.style.animationDuration = `${ancho * veces / velocidad}s`;
+  }
+
+  new ResizeObserver(armar).observe(contenedor);
+  contenedor.addEventListener('load', armar, true);
+});
+
+// Vista ampliada en la cinta editorial
+cintaRevistas.addEventListener('click', e => {
+  if (e.target.tagName !== 'IMG') return;
+  grande.src = e.target.src;
+  grande.alt = e.target.alt;
+  visor.showModal();
+});
+// Una imagen a la vez, con flechas
+const numeradas = (nombre, desde, hasta) =>
+  Array.from({ length: hasta - desde + 1 }, (_, i) => `${nombre}-${desde + i}.png`);
+
+const listas = {
+  ilustracion: ['ocs.png', 'personajes.png', 'backgrounds.png',
+    'ilustraciones.png', ...numeradas('ilustracion', 1, 6)],
+  marca: numeradas('marca', 1, 6)
+};
+
+document.querySelectorAll('.pasador').forEach(caja => {
+  const fotos = listas[caja.dataset.lista];
+  let posicion = 0;
+  const img = new Image();
+
+  function mostrarFoto(paso) {
+    posicion = (posicion + paso + fotos.length) % fotos.length;
+    img.src = `img/${fotos[posicion]}`;
+    img.alt = fotos[posicion];
+  }
+
+  function crearFlecha(texto, paso, nombre) {
+    const boton = document.createElement('button');
+    boton.className = 'flecha';
+    boton.textContent = texto;
+    boton.ariaLabel = nombre;
+    boton.onclick = () => mostrarFoto(paso);
+    return boton;
+  }
+
+  img.onclick = () => {
+    grande.src = img.src;
+    grande.alt = img.alt;
+    visor.showModal();
+  };
+
+  caja.append(crearFlecha('◀', -1, 'Anterior'), img, crearFlecha('▶', 1, 'Siguiente'));
+  mostrarFoto(0);
+});
